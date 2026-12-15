@@ -1,0 +1,25 @@
+import network,time,_thread,gc,requests,cfg
+def run(g):
+ w=network.WLAN(network.STA_IF)
+ w.active(True)
+ w.connect(cfg.S,cfg.P)
+ while True:
+  time.sleep(3)
+  try:
+   if not w.isconnected():
+    print('no wifi')
+    continue
+   r=requests.get(cfg.U)
+   t=r.text
+   r.close()
+   if t=='GO':
+    print('GO')
+    while g['busy']:
+     time.sleep_ms(200)
+    g['req']=1
+  except Exception as e:
+   print('cloud',e)
+  gc.collect()
+def start(g):
+ _thread.stack_size(16384)
+ _thread.start_new_thread(run,(g,))
