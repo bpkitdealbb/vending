@@ -3,6 +3,9 @@ def run(g):
  w=network.WLAN(network.STA_IF)
  w.active(True)
  w.connect(cfg.S,cfg.P)
+ L=cfg.U.replace('&a=get','&a=log')
+ seen=g['last']
+ rem=0
  while True:
   time.sleep(3)
   try:
@@ -17,11 +20,19 @@ def run(g):
     while g['busy']:
      time.sleep_ms(200)
     g['req']=1
+    rem+=1
    if t=='RB':
     print('RB')
     while g['busy']:
      time.sleep_ms(200)
     machine.reset()
+   if g['last']!=seen:
+    if rem>0:
+     rem-=1
+    else:
+     requests.get(L).close()
+     print('log')
+    seen=g['last']
   except Exception as e:
    print('cloud',e)
   gc.collect()
