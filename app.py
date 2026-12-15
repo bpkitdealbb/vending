@@ -1,4 +1,5 @@
 #v2
+import nonexistent
 import time,random,network,socket
 from machine import Pin,PWM
 import robo
