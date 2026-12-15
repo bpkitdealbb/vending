@@ -1,4 +1,4 @@
-import network,time,_thread,gc,requests,cfg
+import network,time,_thread,gc,requests,machine,cfg
 def run(g):
  w=network.WLAN(network.STA_IF)
  w.active(True)
@@ -17,6 +17,11 @@ def run(g):
     while g['busy']:
      time.sleep_ms(200)
     g['req']=1
+   if t=='RB':
+    print('RB')
+    while g['busy']:
+     time.sleep_ms(200)
+    machine.reset()
   except Exception as e:
    print('cloud',e)
   gc.collect()
