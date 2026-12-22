@@ -7,7 +7,12 @@ def G(u):
 def run(g):
  w=network.WLAN(network.STA_IF)
  w.active(True)
- w.connect(cfg.S,cfg.P)
+ def cn():
+  try:
+   w.connect(cfg.S,cfg.P)
+  except OSError as e:
+   print('cn',e)
+ cn()
  L=cfg.U.replace('&a=get','&a=log')
  st=[g['last'],0]
  bad=0
@@ -26,7 +31,7 @@ def run(g):
    if not w.isconnected():
     bad+=1
     if bad%20==0:
-     w.connect(cfg.S,cfg.P)
+     cn()
     print('no wifi')
     continue
    bad=0
