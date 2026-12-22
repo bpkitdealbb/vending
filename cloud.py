@@ -1,38 +1,51 @@
 import network,time,_thread,gc,requests,machine,cfg
+def G(u):
+ try:
+  return requests.get(u,timeout=10)
+ except TypeError:
+  return requests.get(u)
 def run(g):
  w=network.WLAN(network.STA_IF)
  w.active(True)
  w.connect(cfg.S,cfg.P)
  L=cfg.U.replace('&a=get','&a=log')
- seen=g['last']
- rem=0
+ st=[g['last'],0]
+ bad=0
+ def fl():
+  c=g['last']
+  if c!=st[0]:
+   if st[1]>0:
+    st[1]-=1
+   else:
+    G(L).close()
+    print('log')
+   st[0]=c
  while True:
   time.sleep(3)
   try:
    if not w.isconnected():
+    bad+=1
+    if bad%20==0:
+     w.connect(cfg.S,cfg.P)
     print('no wifi')
     continue
-   r=requests.get(cfg.U)
+   bad=0
+   fl()
+   r=G(cfg.U)
    t=r.text
    r.close()
    if t=='GO':
     print('GO')
     while g['busy']:
      time.sleep_ms(200)
+    fl()
     g['req']=1
-    rem+=1
+    st[1]+=1
    if t=='RB':
     print('RB')
     while g['busy']:
      time.sleep_ms(200)
     machine.reset()
-   if g['last']!=seen:
-    if rem>0:
-     rem-=1
-    else:
-     requests.get(L).close()
-     print('log')
-    seen=g['last']
   except Exception as e:
    print('cloud',e)
   gc.collect()
