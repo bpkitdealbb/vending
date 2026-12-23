@@ -19,6 +19,12 @@ def run(g):
  L=cfg.U.replace('&a=get','&a=log')
  st=[g['last'],0,g.get('fails',0)]
  bad=0
+ rep=['']
+ def sr():
+  s=''.join(g['st'])
+  if s!=rep[0]:
+   G(L.replace('&a=log','&a=stk&s='+s)).close()
+   rep[0]=s
  def fl():
   c=g['last']
   if c!=st[0]:
@@ -44,6 +50,7 @@ def run(g):
     continue
    bad=0
    fl()
+   sr()
    r=G(cfg.U)
    t=r.text
    r.close()
@@ -54,6 +61,12 @@ def run(g):
     fl()
     g['req']=1
     st[1]+=1
+   if t=='RF':
+    print('RF')
+    while g['busy']:
+     time.sleep_ms(200)
+    g['rf'](b'/ra')
+    sr()
    if t=='RB':
     print('RB')
     while g['busy']:
