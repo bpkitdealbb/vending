@@ -1,4 +1,4 @@
-#v5
+#v5.1
 import time,random,network,socket,cfg
 from machine import Pin,PWM
 import robo
@@ -63,13 +63,17 @@ a.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
 a.bind(('0.0.0.0',80))
 a.listen(2)
 a.setblocking(False)
+def rel(p,n):
+ p.duty_u16(0)
+ sl(100)
+ p.deinit()
+ Pin(n,Pin.OUT,value=0)
 def home():
  for m in MT:
   p=PWM(Pin(m[0]),freq=50)
   p.duty_u16(m[2])
   sl(500)
-  p.deinit()
-  Pin(m[0],Pin.OUT,value=0)
+  rel(p,m[0])
 home()
 def poll():
  global req,lt
@@ -143,8 +147,7 @@ def dispense():
  p=PWM(Pin(pn),freq=50)
  p.duty_u16(pos);sl(700)
  p.duty_u16(mid);sl(700)
- p.deinit()
- Pin(pn,Pin.OUT,value=0)
+ rel(p,pn)
  for y in (-2,2,-2,2,-2,2):
   robo.draw(0,y,0,4)
   show()
