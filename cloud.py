@@ -14,7 +14,7 @@ def run(g):
    print('cn',e)
  cn()
  L=cfg.U.replace('&a=get','&a=log')
- st=[g['last'],0]
+ st=[g['last'],0,g.get('fails',0)]
  bad=0
  def fl():
   c=g['last']
@@ -25,6 +25,11 @@ def run(g):
     G(L).close()
     print('log')
    st[0]=c
+  f=g.get('fails',0)
+  if f!=st[2]:
+   if st[1]>0:
+    st[1]-=1
+   st[2]=f
  while True:
   time.sleep(3)
   try:
