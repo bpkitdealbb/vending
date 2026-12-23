@@ -8,7 +8,10 @@ def run(g):
  w=network.WLAN(network.STA_IF)
  w.active(True)
  def cn():
+  if w.isconnected():
+   return
   try:
+   getattr(cfg,'pick',lambda f:0)(1)
    w.connect(cfg.S,cfg.P)
   except OSError as e:
    print('cn',e)
